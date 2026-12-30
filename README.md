@@ -50,7 +50,7 @@ She is drawn and animated in code, with no video files or 3D engine. `capri-ui/c
 
 ## Run Capri on Windows
 
-There is no ready-made download here yet, so build it once. You need Go (the version in `capri-host/go.mod` or newer) and Python 3.13.
+There is no ready-made installer here yet, so build it once. (Capri host, the part for the other computer, is built automatically: sign in to GitHub, open the latest run under **Actions** and look under **Artifacts**.) You need Go (the version in `capri-host/go.mod` or newer) and Python 3.13.
 
 ```powershell
 py -3.13 -m venv .venv
