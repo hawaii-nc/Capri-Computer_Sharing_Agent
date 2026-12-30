@@ -1,0 +1,23 @@
+[Unit]
+Description=Capri agent
+After=network.target
+
+[Service]
+User=@USER@
+Environment=CAPRI_HOME=@HOME@/.capri
+# To use a cloud model, put CAPRI_API_KEY=... in this file and chmod it 600.
+EnvironmentFile=-@HOME@/.capri/secrets.env
+ExecStart=/opt/capri/bin/capri serve
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@HOME@/.capri
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

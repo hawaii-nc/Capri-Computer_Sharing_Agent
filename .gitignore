@@ -1,0 +1,26 @@
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+.venv/
+.DS_Store
+
+# old copies kept on the author's computer
+before-*/
+ui-before-*/
+/capri_repro_test.go
+# early screenshots that show private addresses
+/screenshots/[0-9]*.png
+/screenshots/new-look/
+capri-setup/payload.zip
+# sign-ins and keys, should they ever end up in here
+.capri/
+tailscale/
+tailscaled*
+*.state
+*.key
+*.crt
+web.token
+*.db

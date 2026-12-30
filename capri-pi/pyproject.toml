@@ -1,0 +1,26 @@
+[project]
+name = "capri-pi"
+version = "0.9.0"
+description = "Capri: an agent that lives on your computer and borrows other computers for heavy work"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=41", "aiohttp>=3.9", "zeroconf>=0.130", "segno>=1.6", "pillow>=10"]
+
+[project.optional-dependencies]
+train = ["numpy"]
+dev = ["pytest", "pytest-asyncio", "numpy"]
+
+[project.scripts]
+capri = "capri.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["capri", "capri.payload"]
+[tool.setuptools.package-data]
+capri = ["ui/*", "payload/*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

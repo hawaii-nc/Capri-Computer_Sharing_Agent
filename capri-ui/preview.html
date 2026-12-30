@@ -1,0 +1,6 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Capri in motion</title>
+<link rel="stylesheet" href="../capri-pi/capri/ui/app.css"><style>html body{height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}.stage.stage{grid-area:1/1;height:auto}nav{padding:14px;background:var(--glass)}nav .row{justify-content:center}button[aria-pressed=true]{background:var(--yellow);color:var(--well)}</style>
+<div class="stage"><capri-character id="capri"></capri-character><p id="say"></p></div><nav><div class=row id=b></div></nav>
+<script src="capri.js"></script><script src="world.js"></script><script>
+const set = s => { say.textContent = CapriRig.STATES[s].label; CapriWorld.update({ state: s, progress: CapriRig.STATES[s].progress ? .45 : null, machines: [{ id: 1, name: 'One', live: true, busy: s === 'working' }, { id: 2, name: 'Two', live: true, busy: false }] }); for (const x of b.children) x.setAttribute('aria-pressed', x.dataset.n === s); };
+for (const n of CapriRig.stateNames) { const x = document.createElement('button'); x.dataset.n = n; x.textContent = CapriRig.STATES[n].label; x.onclick = () => set(n); b.append(x); } set('idle');</script></html>

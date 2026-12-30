@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capri on this computer</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="app.css">
+<div class="stage">
+  <capri-character id="capri" state="idle"></capri-character>
+  <p id="say" role="status" aria-live="polite">Starting…</p>
+</div>
+<div class="phone">
+  <main id="main"></main>
+  <div class="foot"><button id="stop" class="stop" style="width:100%">Stop everything</button></div>
+</div>
+<div id="toast" role="alert"></div>
+<script src="capri.js"></script><script src="world.js"></script><script src="app.js"></script>
+</html>

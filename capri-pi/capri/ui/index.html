@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Capri</title>
+<link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="app.css">
+<div class="stage">
+  <capri-character id="capri" state="idle"></capri-character>
+  <p id="say" role="status" aria-live="polite">Starting…</p>
+</div>
+<div class="phone">
+  <div class="tabs" role="tablist" aria-label="Capri">
+    <button type="button" role="tab" data-tab="chat" aria-selected="true">Messages</button><button type="button" role="tab" data-tab="jobs" aria-selected="false">Jobs</button><button type="button" role="tab" data-tab="pcs" aria-selected="false">Computers</button><button type="button" role="tab" data-tab="more" aria-selected="false">Memory</button>
+  </div>
+  <main>
+    <div class="thread" data-page="chat"><div id="thread" style="display:contents"></div><div id="plan" style="display:contents" aria-live="polite"></div><div id="pair" style="display:contents"></div></div>
+    <div data-page="jobs" hidden>
+      <section><div class="row" style="justify-content:space-between"><h2>Jobs</h2><button type="button" id="clearTasks" hidden>Clear finished</button></div><div id="tasks"></div></section>
+      <details class="byhand"><summary>Set a job up by hand</summary>
+  <section><h2>Render a Blender scene</h2>
+    <p class="dim">The connected computer renders it, and each finished frame comes straight back to you.</p>
+    <form id="bf"><div class="row"><input type="text" id="blend" aria-label="Blender file" placeholder="Blender file (.blend)" size="28"><button type="button" id="pickBlend">Choose file</button></div>
+      <label class="check"><input type="checkbox" id="withFolder"><span>Also send everything else in its folder (textures that aren’t packed into the file)</span></label>
+      <div class="row"><label>First frame <input type="number" id="first" value="1" min="0" style="width:6em"></label><label>Last frame <input type="number" id="last" value="1" min="0" style="width:6em"></label></div>
+      <div class="row" style="margin-top:10px"><input type="text" id="renderSave" aria-label="Where to put the frames" placeholder="Put the frames in (Documents\Capri renders)" size="28"><button type="button" id="pickRender">Choose folder</button><button class="go">Render</button></div></form></section>
+  <section><h2>Train on my pictures</h2>
+    <p class="dim">Choose a folder that has one folder inside it for each thing to tell apart, such as cats and dogs. Capri sends them to the connected computer, trains, and brings the model back.</p>
+    <form id="tf"><div class="row"><input type="text" id="imgFolder" aria-label="Folder of pictures" placeholder="Folder of pictures" size="28"><button type="button" id="pickImg">Choose folder</button></div>
+      <div class="row" style="margin-top:10px"><input type="text" id="imgSave" aria-label="Where to put the model" placeholder="Put the model in (Documents\Capri models)" size="28"><button type="button" id="pickSave">Choose folder</button></div>
+      <div class="row" style="margin-top:10px"><label>Rounds <input type="number" id="imgEpochs" value="30" min="1" max="500" style="width:6em"></label><label>Versions <input type="number" id="imgVersions" min="1" max="8" placeholder="auto" style="width:6em"></label><button class="go">Train on my pictures</button></div></form></section>
+  <section><h2><label for="chatPrompt">Ask connected computer’s AI (Ollama)</label></h2>
+    <form id="cf"><textarea id="chatPrompt" placeholder="Summarize or write something using the connected computer’s GPU model…"></textarea><div class="row" style="margin-top:10px"><input type="text" id="chatModel" aria-label="Optional model name" placeholder="Model (auto)" size="18"><button class="go">Ask AI</button></div></form></section>
+  <section><h2>Run a script or folder on connected computer</h2>
+    <form id="rf"><div class="row"><input type="file" id="runFiles" multiple aria-label="Pick script or files"><input type="text" id="runFolder" aria-label="Or folder path on this computer" placeholder="Or local folder path (optional)" size="28"></div>
+      <div class="row" style="margin-top:10px"><input type="text" id="runCmd" aria-label="Command to run" placeholder="Command, e.g. python3 in/script.py" size="34"><label class="check" style="margin:0"><input type="checkbox" id="runGpu"><span>Request GPU</span></label><button class="go">Run on computer</button></div></form></section>
+      </details>
+    </div>
+    <div data-page="pcs" hidden>
+      <p><button type="button" id="showConnect" class="go">Connect another computer</button></p>
+      <div id="connectPanel" hidden></div>
+      <section><h2>Computers</h2><div id="hosts"></div></section>
+    </div>
+    <div data-page="more" hidden>
+      <section><h2>What Capri remembers</h2><div id="mem"></div><form id="mf" class="row"><input type="text" id="mt" aria-label="Something to remember" placeholder="Something to remember" size="30"><button>Remember</button></form><label class="check"><input type="checkbox" id="ms"><span>This note may be sent to a model that isn’t mine</span></label></section>
+      <section><h2>What happened</h2><ul class="log" id="log"></ul></section>
+    </div>
+  </main>
+  <div class="foot"><form id="f"><textarea id="ask" rows="1" aria-label="Message Capri" placeholder="Tell Capri what you need done"></textarea><button class="go">Send</button></form></div>
+</div>
+<div id="toast" role="alert"></div>
+<script src="capri.js"></script><script src="world.js"></script><script src="app.js"></script>
+</html>
