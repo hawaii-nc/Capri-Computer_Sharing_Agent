@@ -25,7 +25,7 @@ func validSHA(s string) bool {
 	return err == nil && len(b) == sha256.Size && s == strings.ToLower(s)
 }
 
-func (a *App) uploadDir(fp string) string { return filepath.Join(a.scratch, "uploads", fp[:16]) }
+func (a *App) uploadDir(fp string) string { return filepath.Join(a.scratch, "uploads-"+fp[:16]) }
 
 func fileSize(p string) int64 {
 	if st, err := os.Stat(p); err == nil {

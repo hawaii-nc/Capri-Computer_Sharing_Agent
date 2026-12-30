@@ -27,7 +27,7 @@ jobs:
         shell: bash
       - uses: actions/upload-artifact@v4
         with: { name: "capri-host-${{ runner.os }}-${{ runner.arch }}", path: dist/ }
-  pi-and-e2e:
+  unit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -37,8 +37,21 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install ./capri-pi[dev] jsonschema
       - run: make test
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["train or unplug or restart or project or limits", "not (train or unplug or restart or project or limits)"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version: stable, cache-dependency-path: capri-host/go.sum }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: pip install ./capri-pi[dev] jsonschema
       - run: docker pull python:3.12-slim && docker build -t capri/ml:1 --build-arg TORCH_INDEX=https://download.pytorch.org/whl/cpu - < capri-host/assets/ml.Dockerfile
       - run: |
           set -o pipefail
-          make e2e 2>&1 | tee log.txt || { grep -aE '^(FAILED|ERROR|E  )' log.txt | head -40 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
+          make sync && python3 -m pytest -q eval -k '${{ matrix.part }}' 2>&1 | tee log.txt || { grep -aE '^(FAILED|ERROR|E  )' log.txt | head -40 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
         shell: bash
