@@ -1,18 +1,40 @@
-# Capri
+<p align="center"><img src="screenshots/animation/banner.webp" width="100%" alt="Capri running between four computers in a neon city at night, putting them to work"></p>
 
-![Capri at work in her night city](screenshots/animation/capri-work.webp)
+<h1 align="center">Capri</h1>
 
-Capri borrows other people's computers, with their permission, for work that is too heavy for yours: rendering Blender scenes, training models on your pictures, and running Python programs. She lives on your own computer and keeps her memory, task queue and saves there. When another computer connects, its owner approves each request or sets rules once. Capri then sends the work over, runs it in a sandbox, shares it between several computers when that is faster, and brings the results back.
+<p align="center"><b>Your friends' computers, working for you. With their permission.</b></p>
 
-![Several computers rendering one animation](screenshots/several-computers.png)
+<p align="center">
+<a href="#run-capri-on-windows">Run it</a> &nbsp;&nbsp; <a href="#capri-in-motion">See her move</a> &nbsp;&nbsp; <a href="TESTERS.md">Help test it</a> &nbsp;&nbsp; <a href="docs/threat-model.md">How it stays safe</a>
+</p>
 
-**Early build.** Everything here has run on one Windows laptop, not yet between two physical computers. See [what has been tested](#what-works-and-what-hasnt-been-tested).
+Your laptop is too slow for that render or that training run, and a friend has a gaming PC doing nothing. Tell Capri what you need. She asks the computer's owner, sends the work over, runs it in a sandbox, and brings the results back to you.
+
+- **Render Blender scenes**, one picture or a whole animation.
+- **Train a model on your own pictures.**
+- **Run Python programs**, once or hundreds of times.
+- **Use several computers at once.** She gives each one as much as it can handle.
+
+<p align="center"><img src="screenshots/several-computers.png" width="100%" alt="Capri rendering forty frames on several computers, with each one's share"></p>
+
+<table><tr>
+<td width="50%"><img src="screenshots/asking-permission.png" alt="The page where a computer's owner sees what Capri wants and sets limits"></td>
+<td><h3>The owner always decides</h3>
+Every request shows what Capri wants, how much of the computer it uses and when it ends. Unless they choose otherwise, work runs without internet and can't open their files. They can stop everything with one button, or set rules once so work starts by itself.</td>
+</tr></table>
+
+> **Early build.** Everything here has run on one Windows laptop, not yet between two physical computers.
 
 ## Capri in motion
 
-![Capri celebrating](screenshots/animation/capri-hello.webp)
+What she does on screen is what is really happening with your work.
 
-She is drawn and animated in code, with no video files or 3D engine. `capri-ui/capri.js` holds the character and her moves, and `capri-ui/world.js` holds the city, the computers and how she moves between them. Clone this repository and open `capri-ui/preview.html` in a browser to play every state: idle, plugged in, listening, thinking, asking permission, working, training, done, confused and sleeping.
+<table>
+<tr><td align="center"><img src="screenshots/animation/move-listening.webp" width="200" alt="Capri: listening to you"><br>Listening to you</td><td align="center"><img src="screenshots/animation/move-thinking.webp" width="200" alt="Capri: planning the job"><br>Planning the job</td><td align="center"><img src="screenshots/animation/move-asking.webp" width="200" alt="Capri: asking permission"><br>Asking permission</td><td align="center"><img src="screenshots/animation/move-working.webp" width="200" alt="Capri: working"><br>Working</td></tr>
+<tr><td align="center"><img src="screenshots/animation/move-success.webp" width="200" alt="Capri: done"><br>Done</td><td align="center"><img src="screenshots/animation/move-dancing.webp" width="200" alt="Capri: between jobs"><br>Between jobs</td><td align="center"><img src="screenshots/animation/move-hello.webp" width="200" alt="Capri: saying hello"><br>Saying hello</td><td align="center"><img src="screenshots/animation/move-sleeping.webp" width="200" alt="Capri: nothing to do"><br>Nothing to do</td></tr>
+</table>
+
+She is drawn and animated in code, with no video files or 3D engine. `capri-ui/capri.js` holds the character and her moves, and `capri-ui/world.js` holds the city, the computers and how she moves between them. Clone this repository and open `capri-ui/preview.html` in a browser to play with her.
 
 ## What is in here
 
@@ -39,32 +61,11 @@ bash -c "make release"
 
 `make release` needs `make` and a Unix-style shell, such as Git Bash. The last line writes `dist\CapriSetup.exe`. [TESTERS.md](TESTERS.md) explains how to connect a second computer, set rules, use another Wi-Fi and train on an NVIDIA card.
 
-![The other computer's owner decides](screenshots/asking-permission.png)
-
 On the other computer nobody needs Docker or an installer: Capri host is one file. On Windows, jobs run in a safety box built on AppContainer, which keeps them away from the owner's files and the network. Blender or the training kit (Python and PyTorch, with an NVIDIA version) is downloaded only after the owner ticks it.
 
 ### Tailscale uses your own account
 
 Reaching a computer on another Wi-Fi is off until you turn it on, and then **you sign in with your own Tailscale account**. This project contains no account, key or shared network. The sign-in is saved only on your computer, in `.capri/tailscale` in your user folder, which is outside this repository. Someone who lends you a computer never signs in: their computer joins your network after you approve it, and they can leave at any time.
-
-## What works and what hasn't been tested
-
-Last updated 2026-12-29, version 0.9.0. "Tested" means it ran, not that it should run.
-
-| | |
-|---|---|
-| Pairing, permission, sending work and results | Tested on one Windows laptop |
-| Blender renders, training on the processor and Python programs in the Windows safety box | Tested on one Windows laptop |
-| Sharing work between several computers | Tested with several hosts on one laptop |
-| Standing rules, so jobs start without a click | Tested |
-| Another Wi-Fi, through Tailscale | Signing in tested; **not tried between two places** |
-| Training on an NVIDIA card in the safety box | Built; the kit installs and falls back to the processor. **Never run on a real card** |
-| AMD and Intel cards | Render only, **not tried on a real AMD card** |
-| Two physical computers, or a cable between them | **Untested** |
-| Linux host with Docker | Tested on arm64 with an earlier version |
-| macOS host | Compiles, **never run** |
-| Raspberry Pi 5 as Capri's home | Tested on 64-bit ARM Linux with an earlier version, not on a real Pi |
-| Continuing a coding project with a small local model | **Unreliable** |
 
 ## Try it without a Pi
 
