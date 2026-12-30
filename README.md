@@ -2,7 +2,7 @@
 
 <h1 align="center">Capri</h1>
 
-<p align="center"><b>Your friends' computers, working for you. With their permission.</b></p>
+<p align="center"><b>Your friends' computers, working for you.</b></p>
 
 <p align="center">
 <a href="#how-it-works">How it works</a> &nbsp;&nbsp; <a href="#capri-in-motion">See her move</a> &nbsp;&nbsp; <a href="TESTERS.md">Help test it</a> &nbsp;&nbsp; <a href="#is-it-safe-to-lend-my-computer">Is it safe?</a>
