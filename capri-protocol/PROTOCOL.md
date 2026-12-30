@@ -1,14 +1,14 @@
 # Capri protocol, version 1
 
-This is the contract between the Pi (`capri-pi`) and the host app (`capri-host`). `vectors/` holds test cases that both test suites run, and `schema.json` describes every message body.
+This is the contract between Capri (`capri-pi`) and the host app (`capri-host`). `vectors/` holds test cases that both test suites run, and `schema.json` describes every message body.
 
 ## Connection
 
 | | |
 |---|---|
-| Who listens | The Pi, on TCP 47800. It announces itself as `_capri._tcp` over mDNS. |
+| Who listens | Capri, on TCP 47800. It announces itself as `_capri._tcp` over mDNS. |
 | Who dials | The host. It never opens a port, so it needs no firewall exception and no admin rights. |
-| Encryption | TLS 1.3 only, ALPN `capri/1`. After the host dials, **the host takes the TLS server role** and the Pi the client role. Both present a certificate. |
+| Encryption | TLS 1.3 only, ALPN `capri/1`. After the host dials, **the host takes the TLS server role** and Capri the client role. Both present a certificate. |
 | Identity | Each side has a P-256 key and a self-signed certificate made on first run. A device is identified by the SHA-256 of its certificate (DER). There is no certificate authority: trust comes only from pairing. |
 
 The roles are split this way because the TCP direction is chosen for the host's firewall, and the TLS direction because Python's standard library can't accept an unknown client certificate for checking afterwards.
@@ -26,11 +26,11 @@ M bytes   attachment, exactly "blob" bytes (max 256 MiB; 0 until paired)
 ## Pairing: compare six digits
 
 1. When the host connects to an unpaired Capri it has not already declined, the host starts pairing automatically with `pair.invite` (or the owner presses **Pair with it** later).
-2. Pi picks a random 32-byte `nP`. Pi → `pair.start {commit}` where `commit = SHA256("capri-pair-commit-v1|" fpPi "|" fpHost "|" nP)`.
+2. Capri picks a random 32-byte `nP`. Capri → `pair.start {commit}` where `commit = SHA256("capri-pair-commit-v1|" fpPi "|" fpHost "|" nP)`.
 3. Host → `pair.nonce {nonce: nH}`.
-4. Pi → `pair.reveal {nonce: nP}`. The host checks the commitment and prompts its owner (**Do you want to connect?**).
+4. Capri → `pair.reveal {nonce: nP}`. The host checks the commitment and prompts its owner (**Do you want to connect?**).
 5. Both compute `SHA256("capri-pair-code-v1|" fpPi "|" fpHost "|" nP nH)`, first 8 bytes as a big-endian integer, mod 1,000,000.
-6. On a direct cable (`169.254.x.x` link-local peer address), the Pi confirms automatically once the code is computed so only **Allow** on the host is required; on Wi-Fi or routed LANs, a person confirms on both sides (**Allow** / **Connect**). Each sends `pair.confirm`, and when both have confirmed, each stores the other's fingerprint.
+6. On a direct cable (`169.254.x.x` link-local peer address), Capri confirms automatically once the code is computed so only **Allow** on the host is required; on Wi-Fi or routed LANs, a person confirms on both sides (**Allow** / **Connect**). Each sends `pair.confirm`, and when both have confirmed, each stores the other's fingerprint.
 
 `hello` may include `"computer"` (the hostname of the device running Capri) so the host owner can tell which device is asking. Someone in the middle has two different certificates in play, so the two codes differ. The commitment in step 2 means they can't search for a matching pair of nonces: they get one guess in a million per attempt, and a failed attempt is visible to both people.
 
@@ -39,25 +39,25 @@ M bytes   attachment, exactly "blob" bytes (max 256 MiB; 0 until paired)
 | Message | From | Purpose |
 |---|---|---|
 | `host.info` | host | OS, cores, memory, GPUs, available isolation. A GPU with `train: true` can train in the safety box; `card_note` says why an NVIDIA card can't. Sent only to paired devices. |
-| `status {thinking}` | Pi | Drives the character only. |
-| `grant.request {purpose, tasks, limits}` → `grant.result` | Pi | Ask the owner. The answer carries the limits that were actually approved. |
-| `grant.release {grant_id}` | Pi | Give a permission back early. |
+| `status {thinking}` | Capri | Drives the character only. |
+| `grant.request {purpose, tasks, limits}` → `grant.result` | Capri | Ask the owner. The answer carries the limits that were actually approved. |
+| `grant.release {grant_id}` | Capri | Give a permission back early. |
 | `grant.revoked {grant_id, reason}` | host | It expired, was ended, or the kill switch was pressed. |
-| `job.submit` + tar → `job.accepted` or `job.rejected` | Pi | Run one job under a grant. |
+| `job.submit` + tar → `job.accepted` or `job.rejected` | Capri | Run one job under a grant. |
 | `job.progress`, `job.log` | host | Live updates. |
-| `job.checkpoint {seq, sha256}` + tar | host | A save the Pi can resume from. |
+| `job.checkpoint {seq, sha256}` + tar | host | A save Capri can resume from. |
 | `job.result {status, exit_code, …}` + tar | host | Final state and output files. |
-| `job.cancel {job_id}` | Pi | Stop it. |
-| `patch.collect {grant_id, job_id}` → `patch.result` + diff | Pi | Turn the working copy into a diff and queue it for the owner. |
+| `job.cancel {job_id}` | Capri | Stop it. |
+| `patch.collect {grant_id, job_id}` → `patch.result` + diff | Capri | Turn the working copy into a diff and queue it for the owner. |
 | `patch.reviewed {state}` | host | The owner applied or rejected it. |
-| `model.chat {grant_id, model, messages}` → `model.result` | Pi | Use the owner's local model, if approved. |
+| `model.chat {grant_id, model, messages}` → `model.result` | Capri | Use the owner's local model, if approved. |
 | `pair.forgotten` | either | Trust was removed. |
 
-A grant holds `cpus, memory_mb, disk_mb, minutes, gpu, network[], model, workspace, images[], tier`. The host rejects any job that goes beyond it. The owner can change the numbers, but the host never hands out a kind of access the Pi did not ask for.
+A grant holds `cpus, memory_mb, disk_mb, minutes, gpu, network[], model, workspace, images[], tier`. The host rejects any job that goes beyond it. The owner can change the numbers, but the host never hands out a kind of access Capri did not ask for.
 
 ## Inside a job
 
-The job starts in a folder with `in/`, `out/`, `ckpt/` and, if approved, `repo/`. Paths are relative, so the same job runs in a container, in the fallback tier, and on the Pi itself. A job reports by printing one line of JSON:
+The job starts in a folder with `in/`, `out/`, `ckpt/` and, if approved, `repo/`. Paths are relative, so the same job runs in a container, in the fallback tier, and on your own computer itself. A job reports by printing one line of JSON:
 
 ```
 CAPRI {"progress":0.4,"message":"epoch 4","metrics":{"accuracy":0.93},"checkpoint":true}

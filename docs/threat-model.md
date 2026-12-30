@@ -1,6 +1,6 @@
 # Threat model
 
-Two people have something to lose: the **host owner**, who lends a computer, and the **Capri owner**, whose memory and work are on the Pi. They may not trust each other. This page says what is protected, how, and what is not. "Test" names a test that checks it.
+Two people have something to lose: the **host owner**, who lends a computer, and the **Capri owner**, whose memory and work are on their own computer. They may not trust each other. This page says what is protected, how, and what is not. "Test" names a test that checks it.
 
 ## Protecting the host owner
 
@@ -22,6 +22,7 @@ The agent may be buggy, or steered by text in a file it read. So the host app ne
 **What is left over**
 
 - **Container escapes.** A kernel or Docker flaw could let a job out. A virtual machine per job would be stronger. Docker Desktop on Windows and macOS already puts a VM in between; Linux doesn't.
+- **The Windows safety box** keeps Blender renders, training and Python programs away from the owner's files and the network. It relies on Windows (AppContainer), so a flaw there could let a job out.
 - **The fallback tier** runs as the owner's user. It can read their files and use their network. It is off unless ticked. On Linux and macOS it doesn't enforce memory or CPU limits either.
 - **Allowed sites can receive data.** If you allow a site, a job can send it anything the job can see.
 - **Secrets under ordinary names.** A password in `notes.txt` inside the chosen folder is copied, and may be sent to the model.
@@ -36,19 +37,19 @@ The agent may be buggy, or steered by text in a file it read. So the host app ne
 |---|---|---|
 | Someone listening or in the middle | TLS 1.3 both ways, devices pinned at pairing, six digits compared by people with a commitment so they can't be searched for. | `test_vectors`, `test_pairing_mismatch_is_refused` |
 | A stranger's computer sending commands | Messages from an unpaired host are ignored. | `test_stranger_cannot_push_messages` |
-| A host reading Capri's memory | Memory never leaves the Pi, except notes marked shareable, and then only inside planning prompts. | `test_plain_words_planned_by_the_host_model` |
+| A host reading Capri's memory | Memory never leaves your computer, except notes marked shareable, and then only inside planning prompts. | `test_plain_words_planned_by_the_host_model` |
 | Losing work | Saves are hashed, written fully before they count, and older ones kept in case the newest is damaged. | `test_saves_survive_damage`, `test_unplug_and_resume` |
 | A model's bad output | Plans are reduced to known tasks with bounded settings. | `test_model_output_is_untrusted` |
 
 **What is left over**
 
 - **The host sees everything it computes on**: code, data, weights, prompts, results. Encryption on the wire doesn't change that. Don't send a task to a computer whose owner shouldn't see it.
-- **A host can lie.** It can return a wrong model or fake metrics, and a save from a bad host is carried to the next one. Capri checks that files arrived intact, not that they are true. Check important results on the Pi or a second host.
+- **A host can lie.** It can return a wrong model or fake metrics, and a save from a bad host is carried to the next one. Capri checks that files arrived intact, not that they are true. Check important results on your own computer or a second host.
 - **Saves are loaded by the job.** PyTorch saves are read in its weights-only mode, inside the sandbox.
-- **A stolen Pi** gives up its key, memory and saves. Forget it on every host. Encrypting the disk would help and isn't set up here.
-- **Capri's own page** uses plain HTTP. Keep it on the Pi or behind SSH.
+- **A stolen computer** gives up its key, memory and saves. Forget it on every host. Encrypting the disk would help and isn't set up here.
+- **Capri's own page** uses plain HTTP. Keep it on your own computer or behind SSH.
 - **Direct-cable auto-confirm relies on `169.254.x.x`.** When the host's peer IP starts with `169.254.`, Capri skips the local **Connect** click so direct-cable pairing only requires **Allow** on the host. On any shared network without DHCP that falls back to `169.254.x.x`, another host could pair without a local click.
-- **USB goes both ways.** A computer you plug into can also try to attack the Pi over that network link. Only SSH and Capri's port should be open on it.
+- **USB goes both ways.** A computer you plug into can also try to attack yours over that network link. Only SSH and Capri's port should be open on it.
 
 ## Not claimed
 

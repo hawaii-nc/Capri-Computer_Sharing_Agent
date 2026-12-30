@@ -12,7 +12,6 @@ On Linux and macOS you also want a container engine, because that is what keeps 
 |---|---|---|---|
 | Container engine | Docker Engine or Podman | Docker Desktop with WSL 2, in Linux containers mode | Docker Desktop, or Podman Desktop |
 | GPU for jobs | NVIDIA, with the NVIDIA Container Toolkit | NVIDIA, through Docker Desktop and WSL 2 | None. Containers on a Mac can't reach its GPU, so training uses the CPU. |
-| Driver for the USB cable | Built in | Raspberry Pi's RNDIS driver (admin, once), from the `rpi-usb-gadget` project | Built in |
 | Containers tested so far | Yes, arm64 with Docker | **No** | **No** |
 
 ## Start it
