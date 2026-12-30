@@ -1,0 +1,42 @@
+# Builds the downloads from this code on a clean GitHub machine and publishes them. Runs when a version tag is pushed.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with: { go-version-file: capri-host/go.mod, cache-dependency-path: capri-host/go.sum }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - name: The tag must match the version in the code
+        run: test "$GITHUB_REF_NAME" = "v$(python -c "import sys; sys.path.insert(0, 'capri-pi'); import capri; print(capri.__version__)")"
+      - name: Capri host for every system
+        run: |
+          mkdir -p dist && cd capri-host
+          for t in windows/amd64 darwin/arm64 darwin/amd64 linux/amd64 linux/arm64; do
+            flags="-s -w"; ext=; [ "${t%/*}" = windows ] && ext=.exe && flags="$flags -H=windowsgui"
+            CGO_ENABLED=0 GOOS=${t%/*} GOARCH=${t#*/} go build -trimpath -ldflags "$flags" -o "../dist/capri-host-${t%/*}-${t#*/}$ext" .
+          done
+      - name: The installer
+        run: |
+          python -m venv .venv
+          .venv/Scripts/python -m pip install -q ./capri-pi numpy
+          .venv/Scripts/python capri-setup/build.py
+          python capri-setup/licenses.py dist/THIRD-PARTY-LICENSES.txt
+      - name: Install it and start it
+        run: |
+          ./dist/CapriSetup.exe -quiet -dir "$(cygpath -w "$RUNNER_TEMP/Capri")"
+          cd "$RUNNER_TEMP/Capri/capri-pi" && ../python/python.exe -c "import capri.agent, capri.web, capri.images, numpy; print(capri.__version__)"
+          ls -la .. ../dist
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd dist && sha256sum CapriSetup.exe capri-host-* THIRD-PARTY-LICENSES.txt > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --title "Capri ${GITHUB_REF_NAME#v}" --notes-file ../capri-setup/release-notes.md CapriSetup.exe capri-host-* THIRD-PARTY-LICENSES.txt SHA256SUMS.txt

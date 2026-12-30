@@ -1,6 +1,6 @@
 //go:build windows
 
-// Capri desktop app: runs this computer as the Capri agent ("the Pi"), opens a dedicated
+// Capri desktop app: runs Capri on this computer, opens a dedicated
 // app window showing Capri's animated face and controls, and keeps a tray icon to reopen or quit.
 package main
 
